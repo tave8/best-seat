@@ -76,6 +76,10 @@ def findAvailableSeats(seats, startFromIdx=0):
     if areSeatsAvailable:
         areSeatsAvailableOdd = longestConsecutiveAvailableSeats % 2 != 0
         
+        # initialize
+        firstLeftTakenSeatIdx = -1
+        firstRightTakenSeatIdx = -1
+
         if areSeatsAvailableOdd:
             # gets seat right in the middle
             # example: 
@@ -86,6 +90,8 @@ def findAvailableSeats(seats, startFromIdx=0):
             # also works with:
             #   sublist: [0]
             mostComfortableSeatIdx = longestConsecutiveAvailableSeatsStartIdx + (longestConsecutiveAvailableSeats // 2)
+            # firstLeftTakenSeatIdx = longestConsecutiveAvailableSeatsStartIdx + 
+            # fir = 
                 
         else:
             # gets seat with lowest index in even-length sublist of consecutive zeros.
@@ -100,10 +106,13 @@ def findAvailableSeats(seats, startFromIdx=0):
        
     
     return {
+        # start is included
         "startIdx": longestConsecutiveAvailableSeatsStartIdx,
-        "numConsecutiveSeats": longestConsecutiveAvailableSeats,
-        "areSeatsAvailable": areSeatsAvailable,
-        "mostComfortableSeatIdx": mostComfortableSeatIdx
+        # end is excluded
+        "endIdx": longestConsecutiveAvailableSeatsEndIdx+1,
+        "numConsecutive": longestConsecutiveAvailableSeats,
+        "isAvailable": areSeatsAvailable,
+        "mostComfortableIdx": mostComfortableSeatIdx
     } 
 
 
@@ -124,17 +133,18 @@ def takeSeatsHelper(people, seatsMatrix, rowIdx):
         return
 
     seatInfo = findAvailableSeats(seatsMatrix[rowIdx])
+    print(seatInfo)
     
     # there are no seats available in this row
-    if not seatInfo["areSeatsAvailable"]:
+    if not seatInfo["isAvailable"]:
         # go to the next row (seats)
         takeSeatsHelper(people, seatsMatrix, rowIdx + 1)
     # there is a seat available in this row
     else:
         # take this seat
-        takeSeat(seatsMatrix, rowIdx, seatInfo["mostComfortableSeatIdx"])
+        takeSeat(seatsMatrix, rowIdx, seatInfo["mostComfortableIdx"])
         # set the first person to have this available and now newly taken seat
-        people[0]["seat"] = [rowIdx, seatInfo["mostComfortableSeatIdx"]]
+        people[0]["seat"] = [rowIdx, seatInfo["mostComfortableIdx"]]
         # move on to the next group of people, while remaining 
         # in the same row (seats)
         takeSeatsHelper(people[1:], seatsMatrix, rowIdx)
@@ -151,7 +161,7 @@ seats2 = [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]
 
 rightSideSeats = [
     # front row
-    [0, 0, 1, 1, 0, 0, 0],
+    [0, 1, 1, 1, 1, 0, 0],
     [0, 1, 0, 1, 0, 0, 1],
     [1, 0, 1, 1, 1, 1, 1],
     [1, 1, 0, 1, 0, 0, 1],
